@@ -1,0 +1,25 @@
+\documentclass[border=2pt]{standalone}
+\input{common.tex}
+\begin{document}
+\begin{tikzpicture}
+\begin{loglogaxis}[base, width=11.6cm, height=7.4cm, xmajorgrids,
+  xmin=330, xmax=44000, ymin=0.002, ymax=60, log basis x=2,
+  xtick={400,800,1600,3200,6400,12800,25600}, xticklabels={400,800,1\,600,3\,200,6\,400,12\,800,25\,600},
+  ytick={0.01,0.1,1,10}, yticklabels={0.01,0.1,1,10},
+  xlabel={Number of nodes $N$}, ylabel={Time (s)}, axis x line*=bottom, axis y line*=left,
+  legend style={at={(1.03,0.5)}, anchor=west, legend columns=1},
+  every axis plot/.append style={line width=1.6pt, mark size=2.4pt}]
+\addplot[cP, dashed, mark=diamond*, mark options={solid}] coordinates {(400,.281)(800,.505)(1600,.965)(3200,2.39)(6400,5.97)(12800,13.61)(25600,24.33)};
+\addplot[cL, mark=triangle*] coordinates {(400,.095)(800,.184)(1600,.370)(3200,.741)(6400,1.56)(12800,3.14)(25600,7.09)};
+\addplot[cS, mark=*] coordinates {(400,.026)(800,.045)(1600,.098)(3200,.241)(6400,.661)(12800,1.67)(25600,5.87)};
+\addplot[cT, mark=square*] coordinates {(400,.015)(800,.025)(1600,.064)(3200,.152)(6400,.446)(12800,1.24)(25600,4.72)};
+\addplot[cI, mark=pentagon*] coordinates {(400,.004)(800,.006)(1600,.012)(3200,.024)(6400,.050)(12800,.131)(25600,.270)};
+\legend{TPOC-LPA (published), SLPA, SN-LPA (ours), TPOC$^{\dagger}$ (baseline), Infomap}
+\node[font=\scriptsize, anchor=west] at (axis cs:27500,24.33) {24.3};
+\node[font=\scriptsize, anchor=west] at (axis cs:27500,8.4) {7.09};
+\node[font=\scriptsize, anchor=west] at (axis cs:27500,5.6) {5.87};
+\node[font=\scriptsize, anchor=west] at (axis cs:27500,3.8) {4.72};
+\node[font=\scriptsize, anchor=west] at (axis cs:27500,.27) {0.27};
+\end{loglogaxis}
+\end{tikzpicture}
+\end{document}

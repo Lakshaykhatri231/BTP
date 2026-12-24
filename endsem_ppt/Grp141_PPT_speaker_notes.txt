@@ -1,0 +1,96 @@
+Slide 1
+Good morning. We are group 141, Lakshay and Aman, supervised by Dr. Vandana Bhatia. Our project starts from a 2026 community detection paper, TPOC-LPA. We found that one line of its second stage has no control over community size, and SN-LPA is our fix. The graph on the right is the small example we will come back to later.
+
+Slide 2
+The talk has six parts. Most of the time goes to parts three and five: the method and the results.
+
+Slide 3
+Quick background. Community detection finds groups like these three. Label propagation is the cheapest way to do it, but it is unstable, and it can let one label take over the whole graph. Keep that last failure in mind, because it comes back.
+
+Slide 4
+This is the base paper. Three stages: seed communities, let nodes move to the most attractive community, then let boundary nodes keep a second label.
+
+Slide 5
+We expected TPOC-LPA to work outside its own benchmarks. It does not. On email-Eu, Stage 1 gives a reasonable 335 communities, and two rounds of Stage 2 later everything is one community. On strongly mixed LFR graphs the NMI is 0.05. And on sparse graphs like Cora the opposite happens. Same stage, both directions.
+
+Slide 6
+From the literature survey we took five gaps. Each one maps to something we built or did. The last row is about method, not algorithm: we kept test graphs separate from design graphs.
+
+Slide 7
+This is the published pipeline as a flowchart, with one colour per stage, and the formulas next to it. Stage 2 is marked: the community score is a plain sum over the node's neighbours in that community.
+
+Slide 8
+Here is why. If a community is bigger, a node next to it usually has more neighbours inside it, so the sum is bigger, so more nodes join, so it grows again. Nothing stops the loop. On email-Eu you can watch it: 335 communities, then 4, then 1. The size-normalised version from the same start gives 17 and NMI 0.64.
+
+Slide 9
+This is our pipeline, drawn in the same colours as the baseline so you can compare them. Stage 1 and Stage 3 are untouched. The motif similarity is computed once. Then Stage 2 runs twice, and the granularity rule picks one result. The two pink steps repair the scale and the boundary nodes before Stage 3.
+
+Slide 10
+These are the six changes. The first four change how Stage 2 runs; the last two finish Stage 2, just before Stage 3. Each is a flag, and with everything off the code gives exactly the published algorithm, which we checked by hashing outputs after every edit. That way every gain and every loss can be traced to one change.
+
+Slide 11
+Two of the Stage 2 changes. Jaccard is a ratio: two of three and twenty of thirty both give 0.67, although twenty shared neighbours is much stronger evidence. The motif similarity counts the shared neighbours, so pair B scores 0.95. The guard is like keeping the best checkpoint in training: on email-Eu the best round is the starting partition.
+
+Slide 12
+Change three, and the key insight of the project. Stage 2 adds up attraction, so a big community wins just for being big. We subtract the attraction a community this big would get by chance. With gamma zero this is exactly the published rule; gamma one is LPAm from 2009. Gamma zero is better where the true groups are few and large, like Karate; gamma one where they are many and well separated, like email-Eu. No value in between worked on both, so instead of tuning gamma we run both and let the granularity rule choose.
+
+Slide 13
+The granularity rule compares how many communities the two runs found. Where they roughly agree, like Football, Cora and the LFR graphs, we keep the size-normalised result. Where gamma one shatters the graph, like Karate or Polblogs, the ground truth is coarse and we keep gamma zero. No labels are used.
+
+Slide 14
+Change five. On sparse graphs Stage 2 leaves fragments, so before moving on to Stage 3 we merge them, best modularity pair first. Modularity alone keeps merging too long: on SNAP-DBLP almost ten thousand communities became 807 and accuracy fell while modularity rose. So after every merge we record the map-equation code length and, like a checkpoint, keep the merges up to the point where it was lowest. A single merge can raise the code length and a later one lower it more, so we take the lowest point, not the first increase.
+
+Slide 15
+Change six. Stage 2 decides with a raw sum, so a node with four links into a big loose community and three into a small tight one joins the big one. At the end of Stage 2, after the merge and before Stage 3, we revisit nodes and move one only if the Synwalk score rises: that score rewards communities that trap a random walker far more than chance. The regularised map equation is a second opinion; if it does not agree, the whole pass is undone.
+
+Slide 16
+Here is Stage 2 on the small example, read clockwise from the top left. The published rule merges the group 13 to 16 into node 2's community, the size effect in miniature, and the guard rejects it because modularity drops. The size-normalised run keeps the groups apart and the granularity rule keeps it. The map-equation merge then joins the two halves of 8 to 12, and the Synwalk moves fix nodes 13 and 6. The regularised code length falls, so the moves are kept, and we end with exactly the planted communities.
+
+Slide 17
+We kept three sets of graphs apart. Design happened only on the development graphs. The held-out graphs were run once the design was frozen, and the fresh graphs were downloaded at the very end. We also wrote down the adoption rule before testing, so we could not move the goalposts.
+
+Slide 18
+This is everything we ran. The important part is that every method was run by us on the same graphs with the same metric code, so the comparisons are fair, even where we could not match the paper's setup.
+
+Slide 19
+Before changing anything we reproduced the paper. Dolphin matches exactly and the worked examples in the paper all check out. Karate is off because of one node that no structural rule can place correctly. We could not reproduce the paper's NMI normalisation, so from here on we only compare methods we ran ourselves.
+
+Slide 20
+The headline. The two collapses are gone: email-Eu goes from zero to 0.67, and the strongly mixed LFR graphs from 0.05 to 0.89. Across the 11 real networks SN-LPA has the best mean rank of all seven methods, and it has the best mean NMI on the paper's LFR settings too.
+
+Slide 21
+Per network: blue is the baseline, green Infomap, orange ours. The biggest jump is email-Eu, where the baseline has no bar at all. SN-LPA is never far below the baseline. It does not win everywhere; SNAP-Youtube is the clearest case, and we come back to it under limitations.
+
+Slide 22
+On the six LFR settings from the base paper, everything is close at low mixing. At mixing 0.6 our version gets most of the way to the published numbers. Bold is the best value in each row; the orange column is SN-LPA.
+
+Slide 23
+Adding the changes one at a time on the graphs where the baseline does worst. The guard alone already stops the collapse. Each later step adds a bit more. The granularity rule matters because the size-normalised gain on its own breaks Karate; the rule catches that.
+
+Slide 24
+This is the honest test. On 72 synthetic graphs we never looked at, we win 62 and lose 6. On the real held-out graphs the picture is mixed: a big gain on Amazon Computers, small ones elsewhere, and a clear loss on Coauthor-Physics. By the rule we wrote down in advance, that means the changes stay optional.
+
+Slide 25
+This was our most instructive mistake. The modularity merge looked like a clear win until SNAP-DBLP. Our reading is that its gains on Cora and Coauthor came from the resolution limit happening to match coarse labels. We picked the map-equation stop because its worst case is small, even though it gives some of those gains back.
+
+Slide 26
+For overlap, we kept the paper's Stage 3 on top of our Stage 2. SN-LPA has the best mean LFK-NMI and NMI max, but SLPA wins the two biggest families. When we broke the loss down, most of it sits in Stage 3, which we did not change. That is where we would go next.
+
+Slide 27
+On running time, all six changes together add about a quarter on top of our baseline. Most of the time goes to Stage 1, which is the paper's own step, not ours; an incremental CTS update would fix it. The C libraries are much faster, but that is mostly the language.
+
+Slide 28
+The limits, plainly. SNAP-Youtube is where we lose most. Coauthor-Physics shows a deeper problem: modularity and the labels can disagree, and nothing that only looks at the graph can tell. Stage 3 also gets the overlap rate wrong: it flags far too few overlapping nodes on Amazon and too many on DBLP, and one fixed beta cannot fit both. Some of our choices were made after seeing data, and we say so.
+
+Slide 29
+These are the items we planned at mid-sem. The merge problem is solved. Karate turned out to be one structurally impossible node. The overlap rate was tried but is still open, and the LLM stage is closed.
+
+Slide 30
+Next steps follow directly from the limits: the Youtube gap, a guard that is safe on coarse labels, and a faster Stage 1. The biggest open problem is Stage 3: on SNAP-Amazon 81 percent of nodes truly overlap but we flag 4 percent, on SNAP-DBLP 15 percent overlap and we flag almost 25 percent, so one fixed beta cannot work and the overlap rate has to be set per graph without labels.
+
+Slide 31
+Three things to remember. One missing term explains the failures. Letting the graph choose between the two ends of the family fixes the collapse. And testing on graphs we did not design on kept us honest.
+
+Slide 32
+Thank you. We are happy to take questions, and we can show the worked example or any table in more detail.
+

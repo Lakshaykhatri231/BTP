@@ -25,7 +25,7 @@
 \def\UrlBreaks{\do\/\do\-\do\.\do\_}
 \urlstyle{same}
 \usetikzlibrary{shapes.geometric,shapes.misc,shapes.arrows,arrows.meta,positioning,fit,backgrounds,calc}
-\usepackage[colorlinks=true,citecolor=blue,urlcolor=blue,linkcolor=black,bookmarks=false,pdftitle={SN-LPA: Size Normalized Label Propagation Algorithm},pdfauthor={Lakshay, Aman Tomar}]{hyperref}
+\usepackage[colorlinks=true,citecolor=blue,urlcolor=blue,linkcolor=black,bookmarks=false,pdftitle={SN-LPA: A Three-Stage Label Propagation Algorithm with Size-Normalised Community Evolution},pdfauthor={Lakshay, Aman Tomar}]{hyperref}
 \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em T\kern-.1667em\lower.7ex\hbox{E}\kern-.125em X}}
 \algrenewcommand\algorithmicrequire{\textbf{Input:}}
 \algrenewcommand\algorithmicensure{\textbf{Output:}}
@@ -81,7 +81,7 @@
 \AtBeginDocument{\renewcommand{\bfdefault}{m}}
 \begin{document}
 
-\title{SN-LPA: Size Normalized Label Propagation Algorithm}
+\title{SN-LPA: A Three-Stage Label Propagation\\Algorithm with Size-Normalised\\Community Evolution}
 
 \author{%
 \begin{tabular}[t]{c}
@@ -108,7 +108,7 @@ Under the supervision of Dr.\ Vandana Bhatia\\[0.5ex]
 \maketitle
 
 \begin{abstract}
-Label propagation finds communities in near-linear time, but it is unstable and blind to resolution. TPOC-LPA (Kong et al., 2026) is a recent three-stage variant that seeds communities from node importance, evolves labels by an attractiveness score, and filters labels to allow overlap. We re-implement it and find that its Stage~2 score sums neighbour attractiveness with no size normalisation, so a growing community is rewarded for size alone: on a dense graph (email-Eu) it collapses to one community (NMI 0.00), and on sparse graphs it under-merges. We propose SN-LPA (Size Normalized Label Propagation Algorithm): six modifications, all optional and off by default so that the default behaviour is the published algorithm: a motif (triangle) similarity, a best-iterate guard, a size-corrected gain, a label-free granularity rule that chooses between the two regimes, a merge pass that stops at the minimum of the map equation, and boundary-node moves scored by the Synwalk objective. We compare SN-LPA with Fastgreedy, LPA, Louvain and Walktrap, re-run on identical graphs, plus Infomap as an extra. It has the best mean rank on 11 real networks and the highest mean NMI on six LFR settings (0.9941 against 0.9905 for Infomap), but it is far behind Infomap on SNAP-Youtube. On overlapping LFR graphs it beats SLPA on four of six families and loses on the two largest, and on the extended modularity EQ it wins on 5 of 12 real networks against SLPA. We also report the ideas that failed and the limits we could not remove.
+Label propagation finds communities in near-linear time, but it is unstable and blind to resolution. TPOC-LPA (Kong et al., 2026) is a recent three-stage variant that seeds communities from node importance, evolves labels by an attractiveness score, and filters labels to allow overlap. We re-implement it and find that its Stage~2 score sums neighbour attractiveness with no size normalisation, so a growing community is rewarded for size alone: on a dense graph (email-Eu) it collapses to one community (NMI 0.00), and on sparse graphs it under-merges. We propose SN-LPA, a three-stage label propagation algorithm with size-normalised community evolution, built from six modifications, all optional and off by default so that the default behaviour is the published algorithm: a motif (triangle) similarity, a best-iterate guard, a size-corrected gain, a label-free granularity rule that chooses between the two regimes, a merge pass that stops at the minimum of the map equation, and boundary-node moves scored by the Synwalk objective. We compare SN-LPA with Fastgreedy, LPA, Louvain and Walktrap, re-run on identical graphs, plus Infomap as an extra. It has the best mean rank on 11 real networks and the highest mean NMI on six LFR settings (0.9941 against 0.9905 for Infomap), but it is far behind Infomap on SNAP-Youtube. On overlapping LFR graphs it beats SLPA on four of six families and loses on the two largest, and on the extended modularity EQ it wins on 5 of 12 real networks against SLPA. We also report the ideas that failed and the limits we could not remove.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -480,7 +480,7 @@ where $s_i=\sum_jA(i,j)$, $S_c=\sum_{k\in c}s_k$ and $W=\sum_is_i$. The subtract
 \end{enumerate}
 
 \subsection{Proposed Methodology}\label{sec:arch}
-The proposed pipeline, SN-LPA (Size Normalized Label Propagation Algorithm), keeps the three stages of TPOC-LPA; its central change is the size-normalised Stage~2 gain. Stage~1 and Stage~3 of Algorithm~\ref{alg:base} are unchanged; Stage~2 is modified and two new steps follow it. The six modifications (the motif similarity, the best-iterate guard, the size-normalised gain, the granularity rule, the map-equation merge and the Synwalk boundary moves) address problems 4, 5, 1--2, 3, 6 and 7 of Sec.~\ref{sec:problem}, respectively. Every option defaults to off, so the default code path is Algorithm~\ref{alg:base}. In the code they are labelled CHANGE 1, 2, 3, 4, 6 and 9. Algorithm~\ref{alg:ours} gives the pseudocode, in the same style as Algorithm~\ref{alg:base}; the merge and move procedures it calls are Algorithms~\ref{alg:merge} and~\ref{alg:moves} (Sec.~\ref{sec:related}). We first run the whole pipeline stage by stage on a small example (Figs.~\ref{fig:stage1}--\ref{fig:stage3}); after the description of each modification we then illustrate that modification on its own.
+The proposed pipeline, SN-LPA, keeps the three stages of TPOC-LPA; its central change is the size-normalised Stage~2 gain. Stage~1 and Stage~3 of Algorithm~\ref{alg:base} are unchanged; Stage~2 is modified and two new steps follow it. The six modifications (the motif similarity, the best-iterate guard, the size-normalised gain, the granularity rule, the map-equation merge and the Synwalk boundary moves) address problems 4, 5, 1--2, 3, 6 and 7 of Sec.~\ref{sec:problem}, respectively. Every option defaults to off, so the default code path is Algorithm~\ref{alg:base}. In the code they are labelled CHANGE 1, 2, 3, 4, 6 and 9. Algorithm~\ref{alg:ours} gives the pseudocode, in the same style as Algorithm~\ref{alg:base}; the merge and move procedures it calls are Algorithms~\ref{alg:merge} and~\ref{alg:moves} (Sec.~\ref{sec:related}). We first run the whole pipeline stage by stage on a small example (Figs.~\ref{fig:stage1}--\ref{fig:stage3}); after the description of each modification we then illustrate that modification on its own.
 
 
 Here \textsc{Evolve}$(L_1,\gamma)$ denotes Stage~2 started from the Stage~1 partition $L_1$, with the gain of Eq.~\eqref{eq:gain}; $\gamma=0$ gives Eq.~\eqref{eq:stage2}.

@@ -1,0 +1,23 @@
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepgfplotslibrary{groupplots}
+\definecolor{cT}{HTML}{257DE0}   % TPOC baseline
+\definecolor{cS}{HTML}{F47230}   % SN-LPA
+\definecolor{cI}{HTML}{00B894}   % Infomap
+\definecolor{cL}{HTML}{F2A600}   % SLPA
+\definecolor{cP}{HTML}{EE7FAC}   % published
+\definecolor{cN}{HTML}{A9AEB6}   % other methods
+\definecolor{cGrid}{HTML}{E4E6EA}
+\definecolor{cAx}{HTML}{6B7280}
+\definecolor{cE}{HTML}{6A4CE2}
+\definecolor{cG}{HTML}{008A17}
+\pgfplotsset{
+  base/.style={
+    axis line style={cAx}, tick style={cAx,thin}, every tick label/.append style={font=\footnotesize, text=black!80},
+    label style={font=\small}, grid style={cGrid}, ymajorgrids,
+    legend style={font=\footnotesize, draw=none, fill=none, legend columns=-1},
+    legend cell align=left,
+  },
+}

@@ -1,0 +1,389 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setmonofont{texgyrecursor}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{stfloats}
+\raggedbottom
+\setcounter{dbltopnumber}{1}\renewcommand{\dbltopfraction}{0.95}\renewcommand{\dblfloatpagefraction}{0.85}\renewcommand{\textfraction}{0.05}\renewcommand{\topfraction}{0.9}\def\dblbotfraction{0.6}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usepackage{url}
+\def\UrlBreaks{\do\/\do\-\do\.\do\_}
+\urlstyle{same}
+\usetikzlibrary{shapes.geometric,shapes.misc,shapes.arrows,arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage[colorlinks=true,citecolor=blue,urlcolor=blue,linkcolor=black,bookmarks=false,pdftitle={SN-LPA: A Three-Stage Label Propagation Algorithm with Size-Normalised Community Evolution},pdfauthor={Lakshay, Aman Tomar}]{hyperref}
+\algrenewcommand\algorithmicrequire{\textbf{Input:}}
+\algrenewcommand\algorithmicensure{\textbf{Output:}}
+\algrenewcommand\alglinenumber[1]{\scriptsize #1:}
+\newcommand{\algcomment}[1]{\Statex \textit{// #1}}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\definecolor{pc0}{HTML}{2A78D6}
+\definecolor{pc1}{HTML}{EB6834}
+\definecolor{pc2}{HTML}{1BAF7A}
+\definecolor{pc3}{HTML}{EDA100}
+\definecolor{pc4}{HTML}{6250D6}
+\definecolor{pc5}{HTML}{E87BA4}
+\definecolor{pc6}{HTML}{008300}
+\definecolor{pc7}{HTML}{E34948}
+\definecolor{pc8}{HTML}{9C6B4E}
+\definecolor{pc9}{HTML}{A6A6A6}
+\definecolor{pc10}{HTML}{17BECF}
+\definecolor{edgec}{HTML}{7F93BD}
+\definecolor{arrowc}{HTML}{4A6FB5}
+\definecolor{badc}{HTML}{C0392B}
+\definecolor{goodc}{HTML}{1E7F4F}
+\tikzset{
+  gn/.style={circle, draw=black!85, line width=0.5pt, minimum size=5.2mm, inner sep=0pt, font=\sffamily\fontsize{7}{7}\selectfont},
+  gns/.style={circle, draw=black!85, line width=0.4pt, minimum size=3.2mm, inner sep=0pt},
+  ge/.style={draw=edgec, line width=0.55pt},
+  barrow/.style={single arrow, fill=arrowc, draw=none, minimum height=8mm, inner xsep=0pt, inner ysep=1.25mm, single arrow head extend=1.5mm, single arrow head indent=0pt},
+  ptitle/.style={font=\scriptsize, anchor=south, inner sep=1pt, align=center},
+  pstat/.style={font=\scriptsize, anchor=north, inner sep=1pt, align=center},
+  ring/.style={circle, draw=badc, line width=1.2pt, minimum size=7.2mm, inner sep=0pt},
+  elab/.style={font=\sffamily\fontsize{6.2}{6.6}\selectfont, align=center, fill=white, fill opacity=0.9, text opacity=1, inner sep=0.6pt},
+  note/.style={font=\scriptsize, align=center, inner sep=1.5pt},
+  ibox/.style={font=\scriptsize, align=left, inner sep=4pt, anchor=north west},
+}
+
+
+\renewenvironment{abstract}{\par\noindent\footnotesize\fontseries{b}\selectfont\textit{Abstract}---\ignorespaces}{\par\vspace{0.5ex}}
+\renewenvironment{IEEEkeywords}{\par\noindent\footnotesize\textit{Index Terms}---\ignorespaces}{\par\vspace{1ex}}
+\AtBeginDocument{\renewcommand{\bfdefault}{m}}
+\begin{document}
+
+\title{SN-LPA: A Three-Stage Label Propagation\\Algorithm with Size-Normalised\\Community Evolution}
+
+\author{%
+\begin{tabular}[t]{c}
+Lakshay (2023UCA1838)\\[0.5ex]
+{\small\textit{Dept.\ of Computer Science and Engineering}}\\
+{\small\textit{Netaji Subhas University of Technology (NSUT)}}\\
+{\small New Delhi, India}
+\end{tabular}%
+\hspace{2.2cm}%
+\begin{tabular}[t]{c}
+Aman Tomar (2023UCA1818)\\[0.5ex]
+{\small\textit{Dept.\ of Computer Science and Engineering}}\\
+{\small\textit{Netaji Subhas University of Technology (NSUT)}}\\
+{\small New Delhi, India}
+\end{tabular}\\[3ex]
+\begin{tabular}[t]{c}
+Under the supervision of Dr.\ Vandana Bhatia\\[0.5ex]
+{\small\textit{Dept.\ of Computer Science and Engineering}}\\
+{\small\textit{Netaji Subhas University of Technology (NSUT)}}\\
+{\small New Delhi, India}
+\end{tabular}
+}
+
+\maketitle
+
+\begin{abstract}
+TPOC-LPA (Kong et al., 2026) is a recent three-stage label propagation algorithm: it seeds communities from node importance, lets every node adopt the community that attracts it most, and filters labels to allow overlap. We re-implement it and show that its second stage, community evolution, has a size effect: the attraction of a community is a plain sum over its members, so a community that grows becomes more attractive for its size alone. On a dense network (email-Eu) the stage merges 335 communities into one and NMI falls from 0.54 to 0.00; on LFR graphs with mixing 0.7 the mean NMI is 0.05. We show that the published rule is the $\gamma{=}0$ end of a null-model family whose $\gamma{=}1$ end is the modularity gain of LPAm, and we replace Stage~2 by four optional steps: a triangle-based similarity, a best-iterate guard, the size-normalised gain, and a label-free granularity rule that chooses between the two ends. We call the result SN-LPA (size-normalised LPA). Stages 1 and 3 are unchanged, and with all options off the code is the published algorithm. The collapse disappears (email-Eu 0.64, LFR $\mu{=}0.7$ 0.85), the method is better than our re-implementation on 62 of 72 held-out synthetic graphs, and it has the best mean rank on 11 real networks among seven methods run on identical graphs. It does not close the gap to the published Karate result, and it loses up to 0.096 NMI on one held-out real network, which we analyse.
+\end{abstract}
+
+\begin{IEEEkeywords}
+community detection, label propagation, modularity, null model, resolution
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introduction}\label{sec:intro}
+Many real systems are networks whose nodes fall into groups that are densely connected inside and sparsely connected to the rest~\cite{girvan2002,fortunato2010}. Finding these groups, \emph{community detection}, helps to understand how a network is organised and to summarise graphs too large to inspect. Label propagation algorithms (LPA)~\cite{raghavan2007} are among the cheapest methods: every node repeatedly adopts the label that is most common among its neighbours, one pass costs $O(m)$, and no number of communities has to be given. The price is instability: ties are broken at random, runs differ, and on some graphs one label takes over the whole network~\cite{leung2009}.
+
+TPOC-LPA~\cite{kong2026}, the base paper of this work, adds structure in three stages. Stage~1 grows communities around nodes of high importance under a tightness--sparsity test; Stage~2 lets each node take the community that attracts it most; Stage~3 lets a node keep several labels when its affiliation to each is strong enough. The paper reports the best NMI among seven methods on its real and LFR benchmarks.
+
+We re-implemented the algorithm, checked every formula against the worked examples of the paper, and tested it on graphs it does not report. On the dense email-Eu network, Stage~1 gives 335 communities at NMI 0.54 and Stage~2 merges all of them into one (NMI 0.00). On LFR graphs with realised mixing $\mu=0.7$ the mean NMI is 0.05. On sparse graphs the opposite happens: on Cora Stage~2 leaves 214 communities for 7 classes. All three effects come from one term of Stage~2, which is the subject of this paper.
+
+\textbf{Contributions.}
+\begin{enumerate}
+\item \emph{Diagnosis.} The Stage~2 score of TPOC-LPA has no term that depends on community size. We show that it is the $\gamma{=}0$ end of the family $\sum A-\gamma\,s_iS_c/W$, whose $\gamma{=}1$ end is the LPAm gain~\cite{barber2009}, and trace the collapse round by round (Sec.~\ref{sec:diag}).
+\item \emph{SN-LPA, a size-normalised Stage~2} built from four optional steps: motif similarity, best-iterate guard, size-normalised gain and a label-free granularity rule (Sec.~\ref{sec:arch}). The ideas of the first and third step come from existing work; their use inside TPOC-LPA, the guard and the rule are ours.
+\item \emph{A like-for-like evaluation} on the paper's benchmarks, on 11 real networks with five baselines run on the same graphs, and on 78 graphs not used for design, including the cases where the method loses (Secs.~\ref{sec:results}--\ref{sec:disc}).
+\end{enumerate}
+
+%=====================================================================
+\section{Related Work and Literature Review}\label{sec:related}
+Raghavan et al. introduced the majority-vote rule; Leung et al. analysed it on large networks and noted that a single label can spread over the whole graph. Barber and Clark derived LPAm, a label update that maximises modularity~\cite{newman2004}: the gain of joining community $c$ is the number of links into $c$ minus the number expected in a random graph with the same degrees. This subtraction bounds the advantage of large communities. LPAm can stop in poor local optima, and LPAm+~\cite{liu2010} adds a greedy merge of communities in the spirit of Clauset et al.~\cite{clauset2004}. Li et al.~\cite{li2020motif} weight propagation by motifs (triangles), which motivates our similarity. Modularity itself has a resolution limit~\cite{fortunato2007}: it may merge small true communities, or, as we see below, prefer a finer split than coarse ground-truth labels.
+
+TPOC-LPA combines node importance, a pre-selection stage and a label-filtering stage, but its evolution rule has no null-model term. Our work places that rule in the LPAm family and asks when each end of the family is right. We keep Stages 1 and 3 as published.
+
+%=====================================================================
+\section{Methodology}\label{sec:method}
+\subsection{Datasets}\label{sec:data}
+Real networks with ground truth: Karate~\cite{zachary1977}, Dolphin (four groups reconstructed from~\cite{lusseau2003}), Football, Polbooks, Polblogs~\cite{adamic2005}, email-Eu~\cite{yin2017}, Cora and Citeseer~\cite{sen2008} (largest connected component), and three SNAP graphs with ground-truth communities~\cite{yang2012}. The SNAP graphs are our own induced subgraphs, 2.6--3.9 times larger than the subsets of the base paper, with the first listed community as truth; values are comparable across our columns only. LFR graphs~\cite{lfr2008} use average degree 20, $\tau_1=3$, $\tau_2=1.5$; the networkx generator realises a mixing far above its nominal value (nominal 0.6 gives about 0.84), so we search the nominal value until the \emph{realised} $\mu$ equals the target. N1--N6 are the six settings of the base paper ($n=1000$, 5000, 10000; $\mu=0.1$ and 0.6; minimum community size 15 instead of 10 for $n=1000$, because 10 is infeasible with this generator), five seeds each.
+
+\subsection{Evaluation Metric}\label{sec:metric}
+We report NMI with arithmetic normalisation, $2I(X;Y)/(H(X)+H(Y))$, for every method, where $X$ and $Y$ are the detected and the ground-truth partition. The normalisation of the base paper could not be reproduced (for the same Fastgreedy partition of Karate it reports 0.7069 and we obtain 0.5646), so published values are indicative only.
+
+\subsection{Baseline: TPOC-LPA}\label{sec:base}
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.86\columnwidth]{figures/flow_baseline.pdf}
+\caption{Flowchart of the baseline TPOC-LPA~\cite{kong2026}. Each colour marks one stage: node importance (yellow), Stage~1 (blue), Stage~2 (red) and Stage~3 (green).}
+\label{fig:base}
+\end{figure}
+Fig.~\ref{fig:base} shows the published pipeline as a flowchart.
+
+\textbf{Node importance.} For node $i$ with degree $d_i$ and $c_i$ edges among its neighbours, $f_i=d_i(1+c_i/\sum_kc_k)$ is scaled to $e_i=0.5+0.5\frac{f_i-f_{\min}}{f_{\max}-f_{\min}}$, and
+\begin{equation}
+NI(i)=e_i+\frac1{|N(i)|}\sum_{j\in N(i)}e_j.\label{eq:ni}
+\end{equation}
+
+\textbf{Stage 1: pre-selection.} The unlabelled node with the largest $NI$ becomes a core. Its unlabelled neighbours are visited in decreasing $NI$; a neighbour joins if the tightness--sparsity value $\mathrm{CTS}=c_t/(1+c_s)$ of the grown community ($c_t=e_{in}/n_c$, $c_s=e_{out}/(e_{in}+e_{out})$) does not fall below $\alpha$ times its previous value ($\alpha=1$). This repeats until every node has a label.
+
+\textbf{Stage 2: evolution.} The attractiveness of an edge is
+\begin{equation}
+A(i,j)=\frac{NI(i)\,NI(j)}{(2-\mathrm{Sim}(i,j))^2},\quad \mathrm{Sim}(i,j)=\frac{|N(i)\cap N(j)|}{|N(i)\cup N(j)|}.\label{eq:A}
+\end{equation}
+In decreasing $NI$ order, node $i$ takes the community
+\begin{equation}
+c^{*}(i)=\argmax_{c}\;\sum_{j\in N(i)\cap c}A(i,j),\label{eq:stage2}
+\end{equation}
+until no label changes.
+
+\textbf{Stage 3: label filtering.} The weighted affiliation of node $i$ to a label $c$ among its neighbours is
+\begin{equation}
+\mathrm{WAS}(i,c)=\frac{\sum_{j\in N(i),\,\ell(j)=c}NI(j)}{\sum_{k\in N(i)}NI(k)},\label{eq:was}
+\end{equation}
+and $i$ keeps, besides its own label, every $c$ with $\mathrm{WAS}(i,c)\ge\beta\,\overline{\mathrm{WAS}}(i)$ ($\beta=0.8$; the bar is the mean over the labels present).
+
+\textbf{Implementation decisions.} Stage~1 is read literally as one pass over the neighbours of each core (a breadth-first reading collapses Karate). Ties in Stage~2 are broken deterministically; the paper breaks them at random, and 300 random-tie runs on Karate gave the same result. Our re-implementation reproduces the CTS, attractiveness and WAS values of the paper's worked examples exactly. We denote it TPOC$^{\dagger}$.
+
+\subsection{Problem with the Baseline: Stage 2 Rewards Size}\label{sec:diag}
+Eq.~\eqref{eq:stage2} adds up attractiveness. A node next to a community of $n_c$ members tends to have more neighbours in it as $n_c$ grows, so the sum grows with the size of $c$ even when the node is no more strongly tied to it. The larger community then attracts more nodes and grows further, and nothing bounds this. Table~\ref{tab:email} shows it on email-Eu: the first round leaves 4 communities, the second round one.
+\begin{table}[!t]
+\centering
+\caption{Stage~2 of TPOC-LPA on email-Eu (986 nodes, 42 departments), round by round, and the size-normalised run.}
+\label{tab:email}
+\scriptsize
+\begin{tabular}{lrrr}
+\toprule
+Partition & Comm. & $Q$ & NMI \\
+\midrule
+Stage 1 (round 0) & 335 & 0.105 & 0.541 \\
+Stage 2, round 1 & 4 & 0.036 & 0.061 \\
+Stage 2, round 2 & 1 & 0.000 & 0.000 \\
+\midrule
+Stage 2 with $\gamma{=}1$ (final) & 17 & 0.394 & 0.638 \\
+\bottomrule
+\end{tabular}
+\end{table}
+The opposite failure appears on sparse graphs, where a node has few neighbours in any community and the sums stay small, so Stage~1 fragments are not merged (Cora: 214 communities for 7 classes).
+
+Both effects are explained by viewing Eq.~\eqref{eq:stage2} as one member of the family
+\begin{equation}
+\mathrm{gain}_\gamma(c)=\sum_{j\in N(i)\cap c}A(i,j)-\gamma\,\frac{s_i\,S_c}{W},\label{eq:gain}
+\end{equation}
+with node strength $s_i=\sum_jA(i,j)$, community strength $S_c=\sum_{k\in c}s_k$ and total $W=\sum_is_i$. The subtracted term is the attraction that node $i$ would receive from $c$ in a random graph with the same strengths; it grows with $S_c$ and so cancels the advantage of size. $\gamma=0$ is Eq.~\eqref{eq:stage2}, and $\gamma=1$ is the LPAm gain with $A$ as edge weights, i.e.\ each move increases a weighted modularity. TPOC-LPA therefore sits at the end of the family with no size control. The other end is not always better: $\gamma=1$ inherits the preference of modularity for a particular scale, and on graphs whose ground truth is coarse (Karate, two factions) it splits true communities. A sweep of $\gamma$ from 0.1 to 0.75 found no single value that suits both kinds of graph, so we do not tune $\gamma$; we run both ends and choose (Sec.~\ref{sec:arch}).
+
+\subsection{Proposed Methodology}\label{sec:arch}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.84\textwidth]{figures/flow_proposed.pdf}
+\caption{Flowchart of the proposed method, drawn in the same colours as the baseline in Fig.~\ref{fig:base}. Only Stage~2 changes. The motif similarity replaces Jaccard inside $A(i,j)$, and Stage~2 is run twice from the same Stage~1 partition, once with the published sum ($\gamma=0$, with the guard) and once with the size-normalised gain ($\gamma=1$); the granularity rule (Eq.~\eqref{eq:gran}) then picks one result.}
+\label{fig:arch}
+\end{figure*}
+Fig.~\ref{fig:arch} shows the proposed pipeline, SN-LPA. Stage~1 and Stage~3 are unchanged; Stage~2 is replaced by Algorithm~\ref{alg:ours}. Each step is an option of our code that defaults to off, so with no options the code path is TPOC-LPA.
+
+\textbf{Motif similarity.} With $c_{ij}=|N(i)\cap N(j)|$ the number of triangles on edge $(i,j)$, we replace Jaccard in Eq.~\eqref{eq:A} by
+\begin{equation}
+\mathrm{Sim}(i,j)=\frac{c_{ij}}{1+c_{ij}},\label{eq:motif}
+\end{equation}
+so 0, 1, 3 and 9 shared neighbours give 0, 0.5, 0.75 and 0.9. Two well-connected members of one community share many neighbours but have a large union, so Jaccard scores their strong link as weak; Eq.~\eqref{eq:motif} depends on the triangle count only, as in motif-aware label propagation.
+
+\textbf{Best-iterate guard.} Let $Q_t$ be the modularity after Stage~2 round $t$, where $t=0$ is the Stage~1 partition. The guard returns the round with the largest $Q_t$ instead of the last round. It changes nothing unless a later round is worse, as in Table~\ref{tab:email}.
+
+\textbf{Size-normalised gain.} The second Stage~2 run uses Eq.~\eqref{eq:gain} with $\gamma=1$.
+
+\textbf{Granularity rule.} Both runs start from the same Stage~1 partition: $L^{(0)}$ with $\gamma=0$ (motif similarity and guard) and $L^{(1)}$ with $\gamma=1$ (motif similarity). With $|L|$ the number of communities,
+\begin{equation}
+L=\begin{cases}L^{(1)}&\text{if }|L^{(1)}|\le\rho\,|L^{(0)}|,\\ L^{(0)}&\text{otherwise,}\end{cases}\qquad\rho=1.5.\label{eq:gran}
+\end{equation}
+When the two runs agree on the scale, $\gamma=1$ only corrects boundaries and is kept. When it breaks the graph into many more communities, the plain sum and modularity disagree on the scale, which is the coarse-truth case, and $L^{(0)}$ is kept. Measured ratios $|L^{(1)}|/|L^{(0)}|$ are 2.0 on Karate and Dolphin, 2.3 on Polbooks and 5.0 on Polblogs (rule keeps $\gamma=0$), and 1.09 on Football, 1.22 on Citeseer, 1.39 on Cora and 1.0--1.2 on LFR graphs (rule keeps $\gamma=1$). The rule uses no labels. $\rho=1.5$ was chosen by leave-one-dataset-out on our development graphs, i.e.\ after seeing them.
+
+\begin{algorithm}[!t]
+\footnotesize
+\caption{Size-normalised Stage~2 (replaces Step~2 of TPOC-LPA)}\label{alg:ours}
+\begin{algorithmic}[1]
+\Require $G=(V,E)$, $NI$, Stage~1 partition $L_1$, $\rho{=}1.5$
+\Ensure Partition $L$ (input to the unchanged Stage~3)
+\State $\mathrm{Sim}(i,j)\gets c_{ij}/(1+c_{ij})$ for all edges \Comment{Eq.~\eqref{eq:motif}}
+\algcomment{run 1: published rule with the guard}
+\State $L\gets L_1$; $L^{(0)}\gets L_1$; $Q^{*}\gets Q(L_1)$
+\Repeat
+  \For{all $i\in V$ in descending $NI(i)$}
+    \State $L(i)\gets\argmax_c\mathrm{gain}_0(c)$ \Comment{Eq.~\eqref{eq:stage2}}
+  \EndFor
+  \If{$Q(L)>Q^{*}$} $L^{(0)}\gets L$; $Q^{*}\gets Q(L)$ \EndIf \Comment{guard}
+\Until{no label changed \textbf{or} $max\_iter$ rounds}
+\algcomment{run 2: size-normalised gain}
+\State $L\gets L_1$
+\Repeat
+  \For{all $i\in V$ in descending $NI(i)$}
+    \State $L(i)\gets\argmax_c\mathrm{gain}_1(c)$ \Comment{Eq.~\eqref{eq:gain}}
+  \EndFor
+\Until{no label changed \textbf{or} $max\_iter$ rounds}
+\State $L^{(1)}\gets L$
+\algcomment{granularity rule, Eq.~\eqref{eq:gran}}
+\If{$|L^{(1)}|\le\rho\,|L^{(0)}|$} \Return $L^{(1)}$ \Else\ \Return $L^{(0)}$ \EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Complexity.} One Stage~2 round scans every edge a constant number of times, and the strengths $S_c$ are updated in $O(1)$ per move, so a round costs $O(m)$ for either value of $\gamma$. The guard adds one modularity evaluation, $O(m)$, per round, and the rule runs Stage~2 twice. The motif similarity needs the triangle count of every edge, computed once.
+
+%=====================================================================
+\section{Experimental Results}\label{sec:results}
+\subsection{Setup and Protocol}\label{sec:setup}
+Design choices (the guard, $\rho$) were made on development graphs only: the eight small real networks of Sec.~\ref{sec:data}, Amazon Photo~\cite{shchur2018} and LFR $n=1000$ graphs with seeds 1--5. Held-out graphs were not looked at during design: 72 LFR variants (seeds 11--20 at $n=1000$, $n=5000$ and $10000$, graphs with few large communities, and graphs of 150 nodes) and Amazon Computers, Coauthor-CS and Coauthor-Physics. Cora-ML, Pubmed and DBLP-authors~\cite{bojchevski2018} were fetched last and run once.
+
+\textbf{Baselines.} Fastgreedy (Clauset et al.), LPA, Louvain~\cite{blondel2008} and Walktrap~\cite{pons2006} (igraph), plus Infomap~\cite{rosvall2008} as an extra strong reference not used in the base paper; stochastic methods are averaged over 10 runs (3 on SNAP).
+
+\subsection{The Benchmarks of the Base Paper}
+\begin{table}[!t]
+\centering
+\caption{NMI on the benchmarks of the base paper: published value, our re-implementation (TPOC$^{\dagger}$) and the proposed Stage~2 (Ours). LFR rows: mean of 5 graphs.}
+\label{tab:bench}
+\scriptsize
+\begin{tabular}{lrrr}
+\toprule
+Network & Published & TPOC$^{\dagger}$ & Ours \\
+\midrule
+Karate & 1.0000 & 0.8372 & 0.8372 \\
+Dolphin & 0.9053 & 0.9053 & 0.9053 \\
+Football & 0.9146 & 0.9095 & 0.9269 \\
+N1 ($n{=}1000$, $\mu{=}0.1$) & 1.0000 & 0.9942 & 0.9988 \\
+N2 ($n{=}1000$, $\mu{=}0.6$) & 0.9869 & 0.9317 & 0.9589 \\
+N3 ($n{=}5000$, $\mu{=}0.1$) & 1.0000 & 1.0000 & 1.0000 \\
+N4 ($n{=}5000$, $\mu{=}0.6$) & 0.9974 & 0.9812 & 0.9852 \\
+N5 ($n{=}10000$, $\mu{=}0.1$) & 1.0000 & 1.0000 & 1.0000 \\
+N6 ($n{=}10000$, $\mu{=}0.6$) & 0.9935 & 0.9758 & 0.9768 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:bench} compares with the published numbers. On Dolphin our re-implementation matches the paper and on Football it is close; the size-normalised Stage~2 raises Football to 0.9269, above the published 0.9146, because $\gamma=1$ separates the twelfth conference. On Karate both stay at 0.8372 against the published 1.0000. One node (node~8 in 0-based numbering) has three links to the other faction and two to its own, so a structure-only rule places it in the other faction; the plain-LPA baseline of the same paper also scores 0.8372. At $\mu=0.1$ all three columns are close to 1. At $\mu=0.6$ our Stage~2 raises the mean on all three settings (N2 $+0.027$, N4 $+0.004$, N6 $+0.001$; better on 12 of the 15 graphs, worse on 3), but it stays below the published values by 0.012 to 0.0280. The N2 graphs are the development graphs with seeds 1--5; on the 10 held-out graphs of the same setting (seeds 11--20) the mean rises from 0.9308 to 0.9661 and all 10 improve.
+
+\subsection{Real Networks}
+\begin{table*}[!t]
+\centering
+\caption{NMI on real networks, all methods run on the same graphs with the same metric code (best value per row in bold).}
+\label{tab:real}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrr}
+\toprule
+Network & FG & LPA & Louv. & Walk. & Info.$^{*}$ & TPOC$^{\dagger}$ & Ours \\
+\midrule
+Karate & 0.5646 & 0.5254 & 0.5244 & 0.4899 & 0.5805 & \textbf{0.8372} & \textbf{0.8372} \\
+Dolphin & 0.7026 & 0.8139 & 0.8297 & 0.6324 & 0.8993 & \textbf{0.9053} & \textbf{0.9053} \\
+Football & 0.6977 & 0.8666 & 0.8820 & 0.8874 & 0.8683 & 0.9095 & \textbf{0.9269} \\
+Polbooks & 0.5308 & 0.5495 & 0.5499 & 0.5427 & 0.5437 & 0.5156 & \textbf{0.5754} \\
+Polblogs & 0.6541 & 0.7094 & 0.6379 & 0.6441 & 0.5270 & 0.7094 & \textbf{0.7107} \\
+email-Eu & 0.4417 & 0.0122 & 0.5806 & 0.5685 & 0.5873 & 0.0000 & \textbf{0.6381} \\
+Cora & \textbf{0.4647} & 0.4328 & 0.4631 & 0.4427 & 0.4166 & 0.4192 & 0.4217 \\
+Citeseer & 0.3421 & 0.3405 & 0.3300 & \textbf{0.3541} & 0.3386 & 0.3465 & 0.3470 \\
+SNAP-Amazon & 0.9820 & 0.9610 & \textbf{0.9825} & 0.9774 & 0.9710 & 0.9586 & 0.9610 \\
+SNAP-Youtube & 0.5212 & 0.5040 & 0.5410 & 0.7222 & \textbf{0.7486} & 0.5195 & 0.5155 \\
+SNAP-DBLP & 0.6040 & 0.7657 & 0.6068 & 0.7497 & 0.7631 & 0.7626 & \textbf{0.7667} \\
+\midrule
+Mean & 0.5914 & 0.5892 & 0.6298 & 0.6374 & 0.6585 & 0.6258 & 0.6914 \\
+Mean rank & 4.55 & 4.73 & 4.00 & 4.09 & 4.09 & 4.09 & 2.27 \\
+\bottomrule
+\end{tabular*}
+\end{table*}
+Table~\ref{tab:real} compares with the baselines on the same graphs. The size-normalised Stage~2 has the best mean rank (2.27) and the highest mean NMI (0.6914, against 0.6585 for Infomap and 0.6258 for TPOC$^{\dagger}$). The largest single gain is email-Eu (0.0000 to 0.6381, above Louvain and Infomap). It is not best everywhere: Fastgreedy is higher on Cora, Louvain on SNAP-Amazon, and on SNAP-Youtube Infomap (0.7486) and Walktrap (0.7222) are far ahead. On Youtube the ground truth has 4{,}447 communities; the two methods that return many communities win (Infomap about 2{,}345, Walktrap 4{,}567), while our Stage~2 returns 1{,}209 and TPOC$^{\dagger}$ 1{,}389. Here the motif similarity costs 0.004.
+
+\subsection{Ablation}
+\begin{table*}[!t]
+\centering
+\caption{Ablation: NMI of each step on development graphs (LFR columns: $n{=}1000$, mean of 15 graphs).}
+\label{tab:abl}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrr}
+\toprule
+Configuration & Kar. & Dol. & Pbk. & Fbl. & email & LFR $\mu{=}0.6$ & LFR $\mu{=}0.7$ \\
+\midrule
+TPOC$^{\dagger}$ (Eq.~\eqref{eq:stage2}) & 0.8372 & 0.9053 & 0.5156 & 0.9095 & 0.0000 & 0.9311 & 0.0513 \\
++ guard & 0.8372 & 0.9053 & 0.5156 & 0.9095 & 0.5415 & 0.9310 & 0.7318 \\
++ motif + guard & 0.8372 & 0.9053 & 0.5754 & 0.9095 & 0.5415 & 0.9444 & 0.8162 \\
+motif + $\gamma{=}1$ only & 0.6000 & 0.7879 & 0.4649 & 0.9269 & 0.6381 & 0.9637 & 0.8534 \\
+Ours (+ granularity rule) & 0.8372 & 0.9053 & 0.5754 & 0.9269 & 0.6381 & 0.9637 & 0.8534 \\
+\bottomrule
+\end{tabular*}
+\end{table*}
+Table~\ref{tab:abl} adds the steps one at a time. The guard alone repairs the collapse partly (email-Eu 0.54, LFR $\mu=0.7$ from 0.05 to 0.73), by returning an early round, but it cannot produce a better partition than one of the rounds. The motif similarity adds 0.01--0.08 at high mixing and 0.06 on Polbooks. The size-normalised gain gives the largest gain on email-Eu, Football and LFR, but used alone it fragments the coarse-truth graphs: Karate 0.6000, Dolphin 0.7879, Polbooks 0.4649. The granularity rule keeps the gains of $\gamma=1$ where the two runs agree on the scale and the $\gamma=0$ result where they do not, so the last row is the best or close to the best in every column.
+
+\subsection{Graphs Not Used for Design}
+\begin{table}[!t]
+\centering
+\caption{NMI on graphs not used for design. Synthetic rows: mean over the graphs; last column better/equal/worse than TPOC$^{\dagger}$. Real rows: H = held-out, F = fresh; last column the difference (bold: loss above 0.005).}
+\label{tab:held}
+\scriptsize
+\begin{tabular}{lrrrr}
+\toprule
+Graphs & \# & TPOC$^{\dagger}$ & Ours & $\Delta$ / W/T/L \\
+\midrule
+LFR $n{=}1000$, $\mu{=}0.5$--$0.7$ & 30 & 0.6647 & 0.9367 & 30/0/0 \\
+LFR $n{=}5000$, $\mu{=}0.5$--$0.7$ & 9 & 0.9626 & 0.9749 & 9/0/0 \\
+LFR $n{=}10000$, $\mu{=}0.5$--$0.7$ & 9 & 0.9731 & 0.9809 & 9/0/0 \\
+coarse LFR, $n{=}1000$ & 12 & 0.6623 & 0.8278 & 6/4/2 \\
+small LFR, $n{=}150$ & 12 & 0.3894 & 0.4578 & 8/0/4 \\
+\midrule
+Amazon Computers$^{\mathrm{H}}$ & 1 & 0.3317 & 0.4876 & +0.1560 \\
+Coauthor-CS$^{\mathrm{H}}$ & 1 & 0.4503 & 0.4398 & $\mathbf{-0.0105}$ \\
+Coauthor-Physics$^{\mathrm{H}}$ & 1 & 0.3749 & 0.2790 & $\mathbf{-0.0959}$ \\
+Cora-ML$^{\mathrm{F}}$ & 1 & 0.4501 & 0.4540 & +0.0039 \\
+Pubmed$^{\mathrm{F}}$ & 1 & 0.1772 & 0.1718 & $\mathbf{-0.0054}$ \\
+DBLP-authors$^{\mathrm{F}}$ & 1 & 0.2197 & 0.2227 & +0.0029 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:held} is the test of the method. On the 72 held-out synthetic graphs it is better than TPOC$^{\dagger}$ on 62, equal on 4 and worse on 6 graphs. The losses are on graphs of 150 nodes (four graphs) and on two graphs with few large communities. On the held-out and fresh real networks the result is mixed: Amazon Computers gains 0.156, Cora-ML and DBLP-authors gain a little, Pubmed loses 0.005, Coauthor-CS 0.011 and Coauthor-Physics 0.096. We had fixed in advance that a change may become a default only if no held-out real network loses more than 0.005; the method fails this rule, so it stays an option.
+
+%=====================================================================
+\section{Discussion}\label{sec:disc}
+\textbf{Why Coauthor-Physics loses.} On Physics the published Stage~2 ends with 1{,}389 communities, the largest holding 59\% of the nodes, and the five ground-truth classes are coarse, so this partition matches the truth relatively well (NMI 0.375). Our first run returns an earlier, more fragmented round because its modularity is higher (1{,}745 communities, $Q$ 0.520 against 0.345, NMI 0.291). The $\gamma=1$ run agrees with it on the scale (1{,}851 communities), so the rule keeps it (NMI 0.279). Both runs fall into the trap that we also see on Karate: a partition with higher modularity can agree less with coarse labels, and a rule that compares the two runs with each other cannot detect it when both are too fine. On Coauthor-CS the guard changes nothing and the motif similarity is the cause ($-0.011$): on sparse graphs one shared neighbour is often chance but already scores 0.5.
+
+\textbf{What the granularity rule can and cannot do.} It removes the main weakness of $\gamma=1$ without labels, but its margin is thin: Cora is kept at a ratio of 1.39 and Karate rejected at 2.0, and $\rho$ was chosen after seeing the development graphs. The held-out result (62 better, 6 worse) is the evidence that it transfers to unseen synthetic graphs; Physics shows that it does not cover every real graph.
+
+\textbf{Novelty.} The null-model correction is that of LPAm, and triangle weighting has been used before by Li et al.. Our contribution is the analysis of where TPOC-LPA fails and why, the guard and the rule that make the correction usable inside it, and an evaluation that separates design graphs from test graphs and reports the losses.
+
+\textbf{Limits.} Boundary errors after Stage~2 are not repaired; the gap to the published values on Karate, N2 and N4 remains; the SNAP subgraphs and the NMI normalisation differ from those of the base paper; and we did not run the six baselines of the paper that have no public code.
+
+%=====================================================================
+\section{Conclusion}
+The evolution stage of TPOC-LPA scores a community by a plain sum of attractiveness, so it rewards size. On dense or highly mixed graphs this makes it collapse to one community, and on sparse graphs it leaves too many. We showed that the rule is the $\gamma{=}0$ end of the LPAm family and replaced it by a Stage~2 that runs both ends, keeps the best round of the published rule, and chooses between them with a label-free granularity rule. This removes the collapse (email-Eu 0.00 to 0.64, LFR $\mu{=}0.7$ 0.05 to 0.85), improves 62 of 72 held-out synthetic graphs, and gives the best mean rank on 11 real networks, but it is not a universal improvement: one held-out real network loses 0.096 NMI, and the change therefore stays optional. Future work is a guard that does not prefer fragmented partitions on coarse-truth graphs, a repair step for boundary nodes after Stage~2, and more fresh graphs before any step becomes a default.
+
+\begin{thebibliography}{00}
+\bibitem{kong2026} Z. Kong, Y. Huo, Y. Wang and Y. Guo, ``Three-stage overlapping community detection algorithm based on label propagation,'' \emph{Expert Syst. Appl.}, vol.~317, art.~131873, 2026. \url{https://doi.org/10.1016/j.eswa.2026.131873}
+\bibitem{girvan2002} M. Girvan and M. E. J. Newman, ``Community structure in social and biological networks,'' \emph{Proc. Natl. Acad. Sci. USA}, vol.~99, no.~12, pp.~7821--7826, 2002. \url{https://doi.org/10.1073/pnas.122653799}
+\bibitem{fortunato2010} S. Fortunato, ``Community detection in graphs,'' \emph{Phys. Rep.}, vol.~486, nos.~3--5, pp.~75--174, 2010. \url{https://doi.org/10.1016/j.physrep.2009.11.002}
+\bibitem{raghavan2007} U. N. Raghavan, R. Albert and S. Kumara, ``Near linear time algorithm to detect community structures in large-scale networks,'' \emph{Phys. Rev. E}, vol.~76, 036106, 2007. \url{https://doi.org/10.1103/physreve.76.036106}
+\bibitem{leung2009} I. X. Y. Leung, P. Hui, P. Li\`o and J. Crowcroft, ``Towards real-time community detection in large networks,'' \emph{Phys. Rev. E}, vol.~79, 066107, 2009. \url{https://doi.org/10.1103/physreve.79.066107}
+\bibitem{barber2009} M. J. Barber and J. W. Clark, ``Detecting network communities by propagating labels under constraints,'' \emph{Phys. Rev. E}, vol.~80, 026129, 2009. \url{https://doi.org/10.1103/physreve.80.026129}
+\bibitem{newman2004} M. E. J. Newman and M. Girvan, ``Finding and evaluating community structure in networks,'' \emph{Phys. Rev. E}, vol.~69, 026113, 2004. \url{https://doi.org/10.1103/physreve.69.026113}
+\bibitem{liu2010} X. Liu and T. Murata, ``Advanced modularity-specialized label propagation algorithm for detecting communities in networks,'' \emph{Physica A}, vol.~389, no.~7, pp.~1493--1500, 2010. \url{https://doi.org/10.1016/j.physa.2009.12.019}
+\bibitem{clauset2004} A. Clauset, M. E. J. Newman and C. Moore, ``Finding community structure in very large networks,'' \emph{Phys. Rev. E}, vol.~70, 066111, 2004. \url{https://doi.org/10.1103/physreve.70.066111}
+\bibitem{li2020motif} P.-Z. Li, L. Huang, C.-D. Wang, J.-H. Lai and D. Huang, ``Community detection by motif-aware label propagation,'' \emph{ACM Trans. Knowl. Discov. Data}, vol.~14, no.~2, 2020. \url{https://doi.org/10.1145/3378537}
+\bibitem{fortunato2007} S. Fortunato and M. Barth\'elemy, ``Resolution limit in community detection,'' \emph{Proc. Natl. Acad. Sci. USA}, vol.~104, no.~1, pp.~36--41, 2007. \url{https://doi.org/10.1073/pnas.0605965104}
+\bibitem{blondel2008} V. D. Blondel, J.-L. Guillaume, R. Lambiotte and E. Lefebvre, ``Fast unfolding of communities in large networks,'' \emph{J. Stat. Mech.}, P10008, 2008. \url{https://doi.org/10.1088/1742-5468/2008/10/p10008}
+\bibitem{pons2006} P. Pons and M. Latapy, ``Computing communities in large networks using random walks,'' \emph{J. Graph Algorithms Appl.}, vol.~10, no.~2, pp.~191--218, 2006. \url{https://doi.org/10.7155/jgaa.00124}
+\bibitem{rosvall2008} M. Rosvall and C. T. Bergstrom, ``Maps of random walks on complex networks reveal community structure,'' \emph{Proc. Natl. Acad. Sci. USA}, vol.~105, no.~4, pp.~1118--1123, 2008. \url{https://doi.org/10.1073/pnas.0706851105}
+\bibitem{lfr2008} A. Lancichinetti, S. Fortunato and F. Radicchi, ``Benchmark graphs for testing community detection algorithms,'' \emph{Phys. Rev. E}, vol.~78, 046110, 2008. \url{https://doi.org/10.1103/physreve.78.046110}
+\bibitem{yang2012} J. Yang and J. Leskovec, ``Defining and evaluating network communities based on ground-truth,'' in \emph{Proc. IEEE ICDM}, 2012. \url{https://doi.org/10.1109/icdm.2012.138}
+\bibitem{zachary1977} W. W. Zachary, ``An information flow model for conflict and fission in small groups,'' \emph{J. Anthropol. Res.}, vol.~33, no.~4, pp.~452--473, 1977. \url{https://doi.org/10.1086/jar.33.4.3629752}
+\bibitem{lusseau2003} D. Lusseau \emph{et al.}, ``The bottlenose dolphin community of Doubtful Sound features a large proportion of long-lasting associations,'' \emph{Behav. Ecol. Sociobiol.}, vol.~54, pp.~396--405, 2003. \url{https://doi.org/10.1007/s00265-003-0651-y}
+\bibitem{adamic2005} L. A. Adamic and N. Glance, ``The political blogosphere and the 2004 U.S. election: divided they blog,'' in \emph{Proc. 3rd Int. Workshop on Link Discovery}, 2005. \url{https://doi.org/10.1145/1134271.1134277}
+\bibitem{yin2017} H. Yin, A. R. Benson, J. Leskovec and D. F. Gleich, ``Local higher-order graph clustering,'' in \emph{Proc. ACM KDD}, 2017. \url{https://doi.org/10.1145/3097983.3098069}
+\bibitem{sen2008} P. Sen, G. Namata, M. Bilgic, L. Getoor, B. Galligher and T. Eliassi-Rad, ``Collective classification in network data,'' \emph{AI Mag.}, vol.~29, no.~3, pp.~93--106, 2008. \url{https://doi.org/10.1609/aimag.v29i3.2157}
+\bibitem{shchur2018} O. Shchur, M. Mumme, A. Bojchevski and S. G\"unnemann, ``Pitfalls of graph neural network evaluation,'' arXiv:1811.05868, 2018. \url{https://arxiv.org/abs/1811.05868}
+\bibitem{bojchevski2018} A. Bojchevski and S. G\"unnemann, ``Deep Gaussian embedding of graphs: unsupervised inductive learning via ranking,'' in \emph{Proc. ICLR}, 2018. \url{https://arxiv.org/abs/1707.03815}
+\end{thebibliography}
+\end{document}

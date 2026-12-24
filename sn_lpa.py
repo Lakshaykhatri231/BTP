@@ -1,5 +1,5 @@
 """
-SN-LPA: Size Normalized Label Propagation Algorithm (final model).
+SN-LPA: A Three-Stage Label Propagation Algorithm with Size-Normalised Community Evolution (final model).
 Quick use:  from sn_lpa import sn_lpa;  labels, overlap, NI, iters = sn_lpa(G)
 
 Built on TPOC-LPA:

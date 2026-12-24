@@ -1,4 +1,4 @@
-# SN-LPA: Size Normalized Label Propagation Algorithm
+# SN-LPA: A Three-Stage Label Propagation Algorithm with Size-Normalised Community Evolution
 
 This repository contains the implementation of **SN-LPA**, a label-propagation algorithm for disjoint and overlapping community
 detection. It builds on the three-stage TPOC-LPA framework:
@@ -200,6 +200,9 @@ kaggle-tpoc-lpa/
   phase6_baselines/         comparison with other methods and the result tables (RESULTS.md)
 paper/                      paper source (template.tex -> build_paper.py -> main.tex) and main.pdf
 paper/figures/              generator of the example figures in the paper
+paper_short/                short paper on the Stage 2 fix only (template.tex -> build_short.py -> main.tex) and main.pdf
+endsem_report/              end-semester report (main.tex, main.pdf, charts, flowcharts)
+endsem_ppt/                 end-semester presentation (Grp141_PPT.pptx, speaker notes, build_deck.py)
 ```
 
 ## Notes

@@ -1,0 +1,23 @@
+\documentclass[border=2pt]{standalone}
+\input{common.tex}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=2.6cm},
+  base, width=7.4cm, height=5.6cm, xbar, /pgf/bar width=9pt, /pgf/bar shift=0pt, xmin=0, xmax=1.08,
+  xmajorgrids, ymajorgrids=false, axis y line*=left, axis x line*=bottom,
+  y dir=reverse, enlarge y limits=0.1, xlabel={Mean NMI},
+  nodes near coords, nodes near coords style={font=\scriptsize, text=black!80, /pgf/number format/.cd, fixed, fixed zerofill, precision=3},
+  every axis plot/.append style={draw=none}]
+\nextgroupplot[title={\small Real networks (11 graphs)}, symbolic y coords={SN-LPA,Infomap,Walktrap,Louvain,TPOC$^{\dagger}$,FG,LPA}, ytick={SN-LPA,Infomap,Walktrap,Louvain,TPOC$^{\dagger}$,FG,LPA}]
+\addplot[fill=cS] coordinates {(.7031,SN-LPA)};
+\addplot[fill=cI] coordinates {(.6585,Infomap)};
+\addplot[fill=cN] coordinates {(.6374,Walktrap)(.6298,Louvain)(.5914,FG)(.5892,LPA)};
+\addplot[fill=cT] coordinates {(.6258,TPOC$^{\dagger}$)};
+\nextgroupplot[title={\small LFR, settings N1--N6}, symbolic y coords={SN-LPA,Infomap,TPOC$^{\dagger}$,Walktrap,Louvain,LPA,FG}, ytick={SN-LPA,Infomap,TPOC$^{\dagger}$,Walktrap,Louvain,LPA,FG}]
+\addplot[fill=cS] coordinates {(.9941,SN-LPA)};
+\addplot[fill=cI] coordinates {(.9905,Infomap)};
+\addplot[fill=cN] coordinates {(.9718,Walktrap)(.9515,Louvain)(.8954,LPA)(.6414,FG)};
+\addplot[fill=cT] coordinates {(.9805,TPOC$^{\dagger}$)};
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,19 @@
+\documentclass[border=2pt]{standalone}
+\input{common.tex}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[base, width=16.2cm, height=6.2cm, ybar=1pt, bar width=11pt,
+  ymin=0, ymax=1.05, ytick={0,0.2,...,1}, ylabel={NMI}, axis x line*=bottom, axis y line*=left,
+  symbolic x coords={a,b,c,d,e}, xtick=data,
+  xticklabels={TPOC$^{\dagger}$, + guard, + motif + guard, SN Stage~2, + moves (Synwalk)},
+  x tick label style={font=\footnotesize, align=center}, enlarge x limits=0.13,
+  legend style={at={(0.5,1.03)}, anchor=south},
+  nodes near coords, nodes near coords style={font=\tiny, text=black!80, /pgf/number format/.cd, fixed, fixed zerofill, precision=2},
+  area legend, every axis plot/.append style={draw=white, line width=0.6pt}]
+\addplot[fill=cE] coordinates {(a,0)(b,.5415)(c,.5415)(d,.6381)(e,.6717)};
+\addplot[fill=cG] coordinates {(a,.9311)(b,.9310)(c,.9444)(d,.9637)(e,.9830)};
+\addplot[fill=cP] coordinates {(a,.0513)(b,.7318)(c,.8162)(d,.8534)(e,.8917)};
+\legend{email-Eu, LFR $\mu{=}0.6$, LFR $\mu{=}0.7$}
+\end{axis}
+\end{tikzpicture}
+\end{document}

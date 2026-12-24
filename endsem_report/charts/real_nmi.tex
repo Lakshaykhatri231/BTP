@@ -1,0 +1,17 @@
+\documentclass[border=2pt]{standalone}
+\input{common.tex}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[base, width=16.2cm, height=6.2cm, ybar=0pt, bar width=7pt,
+  ymin=0, ymax=1.05, ytick={0,0.2,...,1}, ylabel={NMI}, axis x line*=bottom, axis y line*=left,
+  symbolic x coords={Karate,Dolphin,Football,Polbooks,Polblogs,email-Eu,Cora,Citeseer,SNAP-Amazon,SNAP-Youtube,SNAP-DBLP},
+  xtick=data, x tick label style={rotate=30, anchor=north east, font=\footnotesize}, enlarge x limits=0.05,
+  legend style={at={(0.5,1.03)}, anchor=south}, area legend, every axis plot/.append style={draw=white, line width=0.6pt}]
+\addplot[fill=cT] coordinates {(Karate,.8372)(Dolphin,.9053)(Football,.9095)(Polbooks,.5156)(Polblogs,.7094)(email-Eu,0.004)(Cora,.4192)(Citeseer,.3465)(SNAP-Amazon,.9586)(SNAP-Youtube,.5195)(SNAP-DBLP,.7626)};
+\addplot[fill=cI] coordinates {(Karate,.5805)(Dolphin,.8993)(Football,.8683)(Polbooks,.5437)(Polblogs,.5270)(email-Eu,.5873)(Cora,.4166)(Citeseer,.3386)(SNAP-Amazon,.9710)(SNAP-Youtube,.7486)(SNAP-DBLP,.7631)};
+\addplot[fill=cS] coordinates {(Karate,.8372)(Dolphin,.9495)(Football,.9242)(Polbooks,.5672)(Polblogs,.7107)(email-Eu,.6677)(Cora,.4192)(Citeseer,.3438)(SNAP-Amazon,.9731)(SNAP-Youtube,.5745)(SNAP-DBLP,.7676)};
+\legend{TPOC$^{\dagger}$ (baseline), Infomap, SN-LPA (ours)}
+\node[font=\scriptsize, text=black!75, anchor=south] at (axis cs:email-Eu,0) [xshift=-7.6pt, yshift=1pt] {0};
+\end{axis}
+\end{tikzpicture}
+\end{document}

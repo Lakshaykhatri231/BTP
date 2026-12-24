@@ -1,0 +1,61 @@
+% TPOC-LPA (baseline) flowchart, colour version with minimal text, for the end-semester report.
+% Compile: tectonic tpoc_lpa_baseline_architecture.tex
+\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,shapes.misc,arrows.meta,positioning,calc,shadows}
+
+\definecolor{cin}{HTML}{5B6B7F}   % input / output
+\definecolor{cni}{HTML}{D99A00}   % node importance
+\definecolor{cs1}{HTML}{2A78D6}   % stage 1
+\definecolor{cs2}{HTML}{E2572B}   % stage 2
+\definecolor{cs3}{HTML}{1E9E6A}   % stage 3
+\definecolor{cout}{HTML}{6A4FD0}  % output
+
+\tikzset{
+  box/.style={rectangle, rounded corners=3pt, draw=#1!75!black, line width=1pt, fill=#1!15,
+              font=\small, align=center, text width=60mm, minimum height=9mm, inner sep=4pt, drop shadow={opacity=0.15}},
+  dia/.style={diamond, aspect=2.4, draw=#1!75!black, line width=1pt, fill=#1!28,
+              font=\small, align=center, inner sep=0.5pt, drop shadow={opacity=0.15}},
+  term/.style={rounded rectangle, draw=black!70, line width=1pt, fill=black!10,
+               font=\small, minimum width=16mm, minimum height=6.5mm},
+  io/.style={trapezium, trapezium left angle=72, trapezium right angle=108, draw=#1!75!black,
+             line width=1pt, fill=#1!18, font=\small, align=center, minimum height=7mm, inner xsep=4pt},
+  arr/.style={-{Stealth[length=2.2mm,width=1.9mm]}, line width=1pt, draw=#1!80!black},
+  yn/.style={font=\footnotesize\itshape, text=#1!80!black, inner sep=1.5pt},
+}
+
+\begin{document}\hyphenpenalty=10000\exhyphenpenalty=10000
+\begin{tikzpicture}[node distance=6mm]
+\node[term] (s) {Start};
+\node[io=cin, below=of s] (in) {Input graph $G$};
+\node[box=cni, below=of in] (ni) {Node importance $NI$;\\ rank nodes};
+\node[box=cs1, below=of ni] (s1) {\textbf{Stage 1: community pre-selection}\\ core = highest-$NI$ node,\\ CTS gate $\alpha$};
+\node[dia=cs1, below=of s1] (d1) {Unlabelled\\nodes left?};
+\node[box=cs2, below=8mm of d1] (js) {\textbf{Jaccard similarity in $A(i,j)$}\\ $\mathrm{Sim}(i,j)=\dfrac{|N(i)\cap N(j)|}{|N(i)\cup N(j)|}$};
+\node[box=cs2, below=of js] (s2) {\textbf{Stage 2: community evolution}\\ node joins community\\ with largest $\sum A(i,j)$};
+\node[dia=cs2, below=of s2] (d2) {Labels\\changed?};
+\node[box=cs3, below=8mm of d2] (s3) {\textbf{Stage 3: community label filtering}\\ keep labels with\\ WAS $\ge\beta\cdot$mean};
+\node[io=cout, below=of s3] (out) {Output: communities};
+\node[term, below=of out] (e) {End};
+
+\draw[arr=cin] (s) -- (in);
+\draw[arr=cin] (in) -- (ni);
+\draw[arr=cni] (ni) -- (s1);
+\draw[arr=cs1] (s1) -- (d1);
+\draw[arr=cs1] (d1) -- (js) node[yn=cs1, pos=0.4, right] {no};
+\draw[arr=cs2] (js) -- (s2);
+\coordinate (r1) at ($(s1.east)+(7mm,0)$);
+\draw[arr=cs1] (d1.east) -| (r1) -- (s1.east);
+\node[yn=cs1, above] at ($(d1.east)!0.5!(d1.east -| r1)$) {yes};
+\draw[arr=cs2] (s2) -- (d2);
+\draw[arr=cs2] (d2) -- (s3) node[yn=cs2, pos=0.4, right] {no};
+\coordinate (r2) at ($(s2.east)+(7mm,0)$);
+\draw[arr=cs2] (d2.east) -| (r2) -- (s2.east);
+\node[yn=cs2, above] at ($(d2.east)!0.5!(d2.east -| r2)$) {yes};
+\draw[arr=cs3] (s3) -- (out);
+\draw[arr=cout] (out) -- (e);
+\end{tikzpicture}
+\end{document}

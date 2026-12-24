@@ -1,0 +1,90 @@
+% SN-LPA (proposed) flowchart, colour version matching the baseline flowchart of the end-semester report.
+% Compile: tectonic sn_lpa_architecture.tex
+\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,shapes.misc,arrows.meta,positioning,calc,shadows}
+
+% same palette as the baseline flowchart
+\definecolor{cin}{HTML}{5B6B7F}   % input
+\definecolor{cni}{HTML}{D99A00}   % node importance
+\definecolor{cs1}{HTML}{2A78D6}   % stage 1
+\definecolor{cs2}{HTML}{E2572B}   % stage 2 (modified)
+\definecolor{cnew}{HTML}{C2378F}  % new steps after stage 2
+\definecolor{cs3}{HTML}{1E9E6A}   % stage 3
+\definecolor{cout}{HTML}{6A4FD0}  % output
+
+\tikzset{
+  box/.style={rectangle, rounded corners=3pt, draw=#1!75!black, line width=1pt, fill=#1!15,
+              font=\small, align=center, minimum height=11mm, inner xsep=4pt, inner ysep=6pt, drop shadow={opacity=0.15}},
+  dia/.style={diamond, aspect=2.3, draw=#1!75!black, line width=1pt, fill=#1!28,
+              font=\small, align=center, inner sep=0.5pt, drop shadow={opacity=0.15}},
+  term/.style={rounded rectangle, draw=black!70, line width=1pt, fill=black!10,
+               font=\small, minimum width=16mm, minimum height=6.5mm},
+  io/.style={trapezium, trapezium left angle=72, trapezium right angle=108, draw=#1!75!black,
+             line width=1pt, fill=#1!18, font=\small, align=center, minimum height=7mm, inner xsep=4pt},
+  arr/.style={-{Stealth[length=2.2mm,width=1.9mm]}, line width=1pt, draw=#1!80!black},
+  yn/.style={font=\footnotesize\itshape, text=#1!80!black, inner sep=1.5pt},
+  tag/.style={rounded rectangle, fill=#1, text=white, font=\scriptsize\bfseries,
+              inner xsep=4pt, inner ysep=1.5pt, minimum height=3.6mm},
+}
+% small status tag on the top-right corner of a box
+\newcommand{\status}[3]{\node[tag=#2, anchor=center] at ($(#1.north east)+(-7mm,0)$) {#3};}
+
+\begin{document}\hyphenpenalty=10000\exhyphenpenalty=10000
+\begin{tikzpicture}[x=1cm,y=1cm]
+% ---- row 1: input
+\node[term] (s) at (-0.6,0) {Start};
+\node[io=cin] (in) at (2.2,0) {Input graph $G$};
+\node[box=cni, text width=32mm] (ni) at (6.2,0) {Node importance $NI$;\\ rank nodes};
+\node[box=cs1, text width=58mm] (s1) at (12.0,0) {\textbf{Stage 1: community pre-selection}\\ core = highest-$NI$ node,\\ CTS gate $\alpha$};
+% ---- two Stage 2 runs from the same Stage 1 partition
+\node[dia=cs1] (d1) at (12.0,-2.3) {Unlabelled\\nodes left?};
+\node[box=cs2, text width=58mm] (ms) at (12.0,-4.6) {\textbf{Motif similarity in $A(i,j)$}\\ $\mathrm{Sim}(i,j)=c_{ij}/(1{+}c_{ij})$, $c_{ij}$ = triangles\\ (replaces Jaccard)};
+\node[box=cs2, text width=50mm] (sa) at (9.2,-7.4) {\textbf{Stage 2$'$: community evolution}\\ $\gamma{=}0$: published sum $\sum A$\\ guard: keep best-$Q$ round};
+\node[box=cs2, text width=50mm] (sb) at (14.8,-7.4) {\textbf{Stage 2$'$: community evolution}\\ $\gamma{=}1$: size-normalised gain\\ $\sum A-s_iS_c/W$};
+\node[dia=cs2] (da) at (9.2,-9.8) {Labels\\changed?};
+\node[dia=cs2] (db) at (14.8,-9.8) {Labels\\changed?};
+\node[box=cs2, text width=50mm] (gr) at (12.0,-12.5) {\textbf{Granularity rule}\\ keep the $\gamma{=}1$ result if it has\\ $\le1.5\times$ as many communities;\\ else keep the $\gamma{=}0$ result};
+% ---- repair steps and output
+\node[box=cnew, text width=40mm] (mg) at (5.6,-12.5) {\textbf{Map-equation merge}\\ greedy $\Delta Q$ order;\\ stop at minimum $L$};
+\node[box=cnew, text width=46mm] (mv) at (1.9,-15.0) {\textbf{Synwalk boundary moves}\\ move a node if $J$ rises};
+\node[dia=cnew] (g) at (1.9,-17.4) {Regularised\\$L$ lower?};
+\node[box=cs3, text width=58mm] (s3) at (7.4,-17.4) {\textbf{Stage 3: community label filtering}\\ keep labels with\\ WAS $\ge\beta\cdot$mean};
+\node[io=cout] (out) at (13.6,-17.4) {Output: communities};
+\node[term] (e) at (17.2,-17.4) {End};
+
+% ---- arrows
+\draw[arr=cin] (s) -- (in);
+\draw[arr=cin] (in) -- (ni);
+\draw[arr=cni] (ni) -- (s1);
+\draw[arr=cs1] (s1) -- (d1);
+\draw[arr=cs1] (d1) -- (ms) node[yn=cs1, pos=0.45, right] {no};
+\draw[arr=cs1] (d1.east) -| ($(s1.east)+(0.5,0)$) -- (s1.east);
+\node[yn=cs1, above] at ($(d1.east)+(0.45,0)$) {yes};
+\draw[arr=cs2] (ms.south) -- ++(0,-0.6) -| (sa.north);
+\draw[arr=cs2] (ms.south) -- ++(0,-0.6) -| (sb.north);
+\node[yn=cs2, right] at ($(ms.south)+(0,-0.3)$) {same Stage 1 partition};
+\draw[arr=cs2] (sa) -- (da);
+\draw[arr=cs2] (sb) -- (db);
+\draw[arr=cs2] (da.west) -| ($(sa.west)+(-0.45,0)$) -- (sa.west);
+\node[yn=cs2, above] at ($(da.west)!0.5!(da.west -| sa.west)+(-0.2,0)$) {yes};
+\draw[arr=cs2] (db.east) -| ($(sb.east)+(0.45,0)$) -- (sb.east);
+\node[yn=cs2, above] at ($(db.east)!0.5!(db.east -| sb.east)+(0.2,0)$) {yes};
+\draw[draw=cs2!80!black, line width=1pt] (da.south) |- (12.0,-11.15);
+\draw[draw=cs2!80!black, line width=1pt] (db.south) |- (12.0,-11.15);
+\draw[arr=cs2] (12.0,-11.15) -- (gr.north);
+\node[yn=cs2, left] at ($(da.south)+(0,-0.4)$) {no};
+\node[yn=cs2, right] at ($(db.south)+(0,-0.4)$) {no};
+\draw[arr=cs2] (gr) -- (mg);
+\draw[arr=cnew] (mg.south) |- (mv.east);
+\draw[arr=cnew] (mv) -- (g);
+\draw[arr=cnew] (g) -- (s3) node[yn=cnew, pos=0.5, above] {yes};
+\draw[arr=cnew] (g.south) -- ++(0,-0.75) -| (s3.south);
+\node[yn=cnew, below] at ($(g.south)!0.5!(g.south -| s3.south)+(0,-0.75)$) {no: undo the moves};
+\draw[arr=cs3] (s3) -- (out);
+\draw[arr=cout] (out) -- (e);
+\end{tikzpicture}
+\end{document}
